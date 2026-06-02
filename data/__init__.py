@@ -16,7 +16,7 @@ def create_dataloader(dataset, dataset_opt, phase):
             pin_memory=True)
     else:
         return torch.utils.data.DataLoader(
-            dataset, batch_size=1, shuffle=False, num_workers=1, pin_memory=True)
+            dataset, batch_size=dataset_opt.get('batch_size', 1), shuffle=False, num_workers=1, pin_memory=True)
 
 
 def create_dataset(dataset_opt, phase):

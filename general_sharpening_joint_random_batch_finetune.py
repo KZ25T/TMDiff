@@ -118,37 +118,40 @@ if __name__ == "__main__":
         os.makedirs(log_path)
     copy_source(__file__, log_path)
     shutil.copytree('GeneralModel',
-                    os.path.join(log_path, 'GeneralModel'))
+                    os.path.join(log_path, 'GeneralModel'), dirs_exist_ok=True)
     shutil.copytree('config',
-                    os.path.join(log_path, 'config'))
+                    os.path.join(log_path, 'config'), dirs_exist_ok=True)
 
 
     def val_dataset(dataset, val_loader):
         import time
         sam_val = ssim_val = 0.
+        n_samples = 0
         result_path = '{}/{}'.format(opt['path']['results'], dataset)
         os.makedirs(result_path, exist_ok=True)
-        t1 = time.time()
         for idx, val_data in enumerate(val_loader):
+            if opt['phase'] == 'train' and idx >= 20:  # 训练时只验20张，省时间
+                break
             diffusion.feed_data(val_data)
-            diffusion.test(continous=False, prompt=dataset)  # continous=True,得到中间预测结果共计9张图片，否则只得到最后一张
+            diffusion.test(continous=False, prompt=dataset)
             visuals = diffusion.get_current_visuals()
             img_scale = 1023.0 if dataset == "GF2" else 2047.0
 
-            result = normlization(visuals['SR'][-1], min_max=(0, 1))  # 这里是获取最后一个，因为continous为Ture是返回一个图片数组
-            hr = normlization(visuals['HR'], min_max=(0, 1))
+            # SR: (B, C, H, W), HR: (B, C, H, W)
+            for b in range(visuals['SR'].shape[0]):
+                result = normlization(visuals['SR'][b:b+1], min_max=(0, 1))
+                hr = normlization(visuals['HR'][b:b+1], min_max=(0, 1))
 
-            scio.savemat(osp.join(result_path, f'output_mulExm_{str(idx)}.mat'),
-                         {"sr": result * img_scale})  # H*W*C
+                scio.savemat(osp.join(result_path, f'output_mulExm_{str(n_samples)}.mat'),
+                             {"sr": result * img_scale})
 
-            ssim_val += SSIM_numpy(result, hr, 1)
-            sam_val += SAM_numpy(result, hr)
-        t2 = time.time()
-        print((t2 - t1) / val_loader_qb.__len__())
-        ssim_val = float(ssim_val / val_loader_qb.__len__())
-        sam_val = float(sam_val / val_loader_qb.__len__())
+                ssim_val += SSIM_numpy(result, hr, 1)
+                sam_val += SAM_numpy(result, hr)
+                n_samples += 1
+
+        ssim_val = float(ssim_val / n_samples)
+        sam_val = float(sam_val / n_samples)
         eval_score = {f"ssim_{dataset}": ssim_val, f"sam_{dataset}": sam_val}
-        # wandb.log(add_prefix(eval_score, "train"), step=current_step)
         print(current_step, dataset, eval_score)
 
 
@@ -166,7 +169,7 @@ if __name__ == "__main__":
             # log
             if current_step % opt['train']['print_freq'] == 0:
                 logs = diffusion.get_current_log()
-                logger.info(dct2str(logs))
+                logger.info(f"step: {current_step}, " + dct2str(logs))
                 # wandb.log(add_prefix(logs, "train"), step=current_step)
             if current_step % opt['train']['val_freq'] == 0:
                 val_dataset("QB", val_loader_qb)
@@ -176,5 +179,5 @@ if __name__ == "__main__":
     else:
         logger.info('Begin Model Evaluation.')
         val_dataset("QB", val_loader_qb)
-        # val_dataset("GF2", val_loader_gf2)
-        # val_dataset("WV3", val_loader_wv3)
+        val_dataset("GF2", val_loader_gf2)
+        val_dataset("WV3", val_loader_wv3)

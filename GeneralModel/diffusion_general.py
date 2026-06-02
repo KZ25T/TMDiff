@@ -212,6 +212,7 @@ class GeneralDiffusion(nn.Module):
         device = self.betas.device
         sample_inter = (1 | (self.num_timesteps // 10))
         shape = x_in['Res'].shape
+        B = shape[0]
         img = torch.randn(shape, device=device)  # 高斯随机噪声，初始XT
         ret_img = res2img(img, x_in['MS'])
         for i in tqdm(reversed(range(0, self.num_timesteps)), desc='sampling loop time step',
@@ -222,7 +223,7 @@ class GeneralDiffusion(nn.Module):
         if continous:
             return ret_img  # 一连串残差预测结果
         else:
-            return ret_img[-1]
+            return ret_img[-B:]  # (B, C, H, W), 取最后 B 个结果
 
     @torch.no_grad()
     def sample_by_dpmsolver(self, x_in, prompt):
@@ -336,7 +337,7 @@ class GeneralDiffusion(nn.Module):
 
     @torch.no_grad()
     def super_resolution(self, x_in, continous, prompt, guidance):
-        return self.p_sample_loop(x_in, prompt)
+        return self.p_sample_loop(x_in, continous=continous, prompt=prompt, guidance=guidance)
 
     def q_sample(self, x_start, continuous_sqrt_alpha_cumprod, noise=None):  # 扩散过程的加噪函数
         noise = default(noise, lambda: torch.randn_like(x_start))

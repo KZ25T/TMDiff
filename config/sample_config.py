@@ -27,7 +27,7 @@ def get_config():
     config.resolution = 512
 
     config.clip_img_model = "ViT-B/32"
-    config.clip_text_model = "/home/qlt/EM_sharpening/openai/clip-vit-large-patch14_local"
+    config.clip_text_model = "openai/clip-vit-large-patch14"
 
     config.only_load_model = True
 
