@@ -46,15 +46,13 @@ class DDPM(BaseModel):
         self.log_dict['l_pix'] = l_pix.detach()
         self.log_dict['lr'] = self.optG.state_dict()['param_groups'][0]['lr']
 
-    def test(self, continous=False, prompt="QB", guidance=3.0):  # 传入的continous为True
+    def test(self, continous=False, prompt="QB", guidance=3.0):
         self.netG.eval()
         with torch.no_grad():
             if isinstance(self.netG, nn.DataParallel):
-                self.SR = self.netG.module.super_resolution(
-                    self.data, continous, prompt, guidance)
+                self.SR = self.netG.module.sample_by_dpmsolver(self.data, prompt)
             else:
-                self.SR = self.netG.super_resolution(  # SR是连续采样得到的结果
-                    self.data, continous, prompt, guidance)
+                self.SR = self.netG.sample_by_dpmsolver(self.data, prompt)
         self.netG.train()
 
     def set_loss(self):

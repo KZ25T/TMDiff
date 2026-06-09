@@ -148,6 +148,8 @@ if __name__ == "__main__":
                 ssim_val += SSIM_numpy(result, hr, 1)
                 sam_val += SAM_numpy(result, hr)
                 n_samples += 1
+                if n_samples % 50 == 0:
+                    print(f'  validate [{dataset}] {n_samples} done')
 
         ssim_val = float(ssim_val / n_samples)
         sam_val = float(sam_val / n_samples)
