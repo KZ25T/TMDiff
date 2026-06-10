@@ -1,7 +1,7 @@
 {
   "name": "best",
   "info": "32 16 8 4",
-  "phase": "val",
+  "phase": "train",
   "distributed": false,
   "gpu_ids": [
     0
@@ -10,27 +10,26 @@
     "log": "/output/logs",
     "tb_logger": "/output/tb_logger",
     "results": "/output/results",
-    "checkpoint": "/output/checkpoint"//,
-    // "resume": "experiments/best_260602_014924/checkpoint/I60000"
+    "checkpoint": "/output/checkpoint"
   },
   "datasets": {
     "train_qb": {
       "dataroot": "/data/kz25t/TMDiff/train_qb.h5",
-      "batch_size": 4,
+      "batch_size": 8,
       "num_workers": 1,
       "use_shuffle": true,
       "data_len": -1
     },
     "train_gf2": {
       "dataroot": "/data/kz25t/TMDiff/train_gf2.h5",
-      "batch_size": 4,
+      "batch_size": 8,
       "num_workers": 1,
       "use_shuffle": true,
       "data_len": -1
     },
     "train_wv3": {
       "dataroot": "/data/kz25t/TMDiff/train_wv3.h5",
-      "batch_size": 4,
+      "batch_size": 8,
       "num_workers": 1,
       "use_shuffle": true,
       "data_len": -1
@@ -55,11 +54,11 @@
     "beta_schedule": {
       "train": {
         "schedule": "cosine",
-        "n_timestep": 100
+        "n_timestep": 1000
       },
       "val": {
         "schedule": "cosine",
-        "n_timestep": 100
+        "n_timestep": 1000
       }
     },
     "init_type": "kaiming",
@@ -76,12 +75,9 @@
     "val_freq": 2000,
     "save_checkpoint_freq": 2000,
     "print_freq": 50,
-    "max_iter": 150000,
+    "max_iter": 100000,
     "optimizer": {
       "lr": 1e-4
     }
   }
 }
-
-
-

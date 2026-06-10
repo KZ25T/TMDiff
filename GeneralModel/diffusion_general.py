@@ -245,7 +245,7 @@ class GeneralDiffusion(nn.Module):
 
         x_sample = dpm_solver.sample(
             x_T,
-            steps=30,
+            steps=50,
             order=3,
             skip_type="logSNR",
             method="singlestep",
